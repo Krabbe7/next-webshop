@@ -8,7 +8,8 @@ export function FormField({ name, value, onChange, options }: PropsFormField) {
     description: "Beskrivelse",
     genreIds: "Genrer",
     platformIds: "Platforme",
-    image_url: "Spil poster",
+    category_id: "Kategori",
+    image_url: "Billede",
     price: "Pris",
     release_year: "Udgivelsesår",
     stock: "Antal på lager",
@@ -22,7 +23,7 @@ export function FormField({ name, value, onChange, options }: PropsFormField) {
   const placeholders: Record<string, string> = {
     title: "Spiltitel",
     description: "Beskrivelse",
-    image_url: "Filnavn på billede (fx GTA6)",
+    image_url: "Filnavn på billede",
     price: "Pris",
     release_year: "Udgivelsesår",
     stock: "Antal på lager",
@@ -75,6 +76,36 @@ export function FormField({ name, value, onChange, options }: PropsFormField) {
     );
   }
 
+  if (name === "category_id") {
+    const selectedValue =
+      typeof value === "number" || typeof value === "string" ? value : "";
+
+    return (
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor={name}>
+          {label}
+        </label>
+
+        <select
+          className="input"
+          id={name}
+          name={name}
+          value={selectedValue}
+          onChange={(e) =>
+            onChange(name, e.target.value === "" ? "" : Number(e.target.value))
+          }
+        >
+          <option value="">Vælg kategori</option>
+
+          {(options ?? []).map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  }
 
   if (name === "description") {
     const textValue = typeof value === "string" ? value : "";

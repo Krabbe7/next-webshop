@@ -13,7 +13,7 @@ const favoriteRoute = express.Router();
 
 favoriteRoute.get("/user", authMiddleware, getFavoritesByUserController);
 
-favoriteRoute.get("/:gameId", authMiddleware, getFavoriteController);
+favoriteRoute.get("/:gameId", getFavoriteController);
 
 favoriteRoute.post("/:gameId", authMiddleware, saveFavoriteController);
 

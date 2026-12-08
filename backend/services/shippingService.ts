@@ -131,7 +131,6 @@ async function getPickupPoints(address: string, provider: number | string) {
 
   const keyword = `${providerName} PakkeShop`;
 
-  // Normaliser, så "Vej 1,  9000 Aalborg" og "vej 1, 9000 aalborg" rammer samme nøgle
   const normalizedAddress = address.trim().toLowerCase().replace(/\s+/g, " ");
 
   const { lat, lng } = await geocodeCache.getOrLoad(normalizedAddress, () => {
@@ -139,7 +138,6 @@ async function getPickupPoints(address: string, provider: number | string) {
     return geocodeAddress(address.trim());
   });
 
-  // ~100 m: naboer deler resultat
   const cacheKey = `${providerId}|${lat.toFixed(3)}|${lng.toFixed(3)}`;
 
   return pickupCache.getOrLoad(cacheKey, async () => {

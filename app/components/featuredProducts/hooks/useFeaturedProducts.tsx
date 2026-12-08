@@ -10,7 +10,6 @@ export function useFeaturedProducts() {
       try {
         setLoading(true);
 
-        // Hent alle spil
         const productsRes = await fetch("http://localhost:5000/api/games");
 
         if (!productsRes.ok) {
@@ -21,7 +20,6 @@ export function useFeaturedProducts() {
 
         const gameList: Game[] = data.products || data;
 
-        // Hent rating for hvert spil
         const gamesWithRatings = await Promise.all(
           gameList.map(async (game) => {
             try {

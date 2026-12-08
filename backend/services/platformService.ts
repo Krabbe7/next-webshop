@@ -3,7 +3,7 @@ import { pool } from "../db";
 export const getAllPlatforms = async () => {
   const result = await pool.query(`
     SELECT id, name
-    FROM platforms
+    FROM shop2.platforms
     ORDER BY name ASC;
   `);
 
@@ -14,7 +14,7 @@ export const getPlatformById = async (id: number) => {
   const result = await pool.query(
     `
     SELECT id, name
-    FROM platforms
+    FROM shop2.platforms
     WHERE id = $1;
     `,
     [id],
@@ -26,7 +26,7 @@ export const getPlatformById = async (id: number) => {
 export const createPlatform = async (name: string) => {
   const result = await pool.query(
     `
-    INSERT INTO platforms (name)
+    INSERT INTO shop2.platforms (name)
     VALUES ($1)
     RETURNING *;
     `,
@@ -39,7 +39,7 @@ export const createPlatform = async (name: string) => {
 export const updatePlatform = async (id: number, name: string) => {
   const result = await pool.query(
     `
-    UPDATE platforms
+    UPDATE shop2.platforms
     SET name = $1
     WHERE id = $2
     RETURNING *;
@@ -53,7 +53,7 @@ export const updatePlatform = async (id: number, name: string) => {
 export const deletePlatform = async (id: number) => {
   const result = await pool.query(
     `
-    DELETE FROM platforms
+    DELETE FROM shop2.platforms
     WHERE id = $1
     RETURNING *;
     `,

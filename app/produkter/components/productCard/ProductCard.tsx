@@ -9,29 +9,28 @@ import styles from "./productCard.module.css";
 import { PropsProductCard } from "./types";
 
 export default function ProductCard({
-  game,
+  product,
   onFavoriteRemove,
 }: PropsProductCard) {
-  const genres = game.genres ?? [];
-  const platforms = game.platforms ?? [];
+  const tagGroups = product.tags ?? [];
 
   return (
-    <Link href={`/produkter/spil/${game.id}`} className={styles.cardLink}>
+    <Link href={`/produkter/spil/${product.id}`} className={styles.cardLink}>
       <div className={styles.card}>
         <div className={styles.imageWrapper}>
           <FavoriteButton
-            gameId={game.id}
+            gameId={product.id}
             onToggle={(isFavorite) => {
               if (!isFavorite) {
-                onFavoriteRemove?.(game.id);
+                onFavoriteRemove?.(product.id);
               }
             }}
           />
 
-          {game.image_url ? (
+          {product.image_url ? (
             <Image
-              src={game.image_url}
-              alt={game.title}
+              src={product.image_url}
+              alt={product.name}
               width={400}
               height={500}
               className={styles.image}
@@ -42,36 +41,26 @@ export default function ProductCard({
         </div>
 
         <div className={styles.content}>
-          <h3 className={styles.gameTitle}>{game.title}</h3>
+          <h3 className={styles.gameTitle}>{product.name}</h3>
 
-          {genres.length > 0 && (
-            <div className={styles.tags}>
-              {genres.map((genre) => (
-                <span key={genre.id} className={styles.tag}>
-                  {genre.name}
+          {tagGroups.map((group) => (
+            <div key={group.key} className={styles.tags}>
+              {group.values.map((tag) => (
+                <span key={tag.id} className={styles.tag}>
+                  {tag.name}
                 </span>
               ))}
             </div>
-          )}
+          ))}
 
-          {platforms.length > 0 && (
-            <div className={styles.tags}>
-              {platforms.map((platform) => (
-                <span key={platform.id} className={styles.tag}>
-                  {platform.name}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <p className={styles.price}>{game.price} kr.</p>
+          <p className={styles.price}>{product.price} kr.</p>
 
           <div className="centerButtonContainer">
             <div className={styles.productAction}>
-              {game.stock === 0 ? (
+              {product.stock === 0 ? (
                 <div className={styles.noStock}>Ikke på lager</div>
               ) : (
-                <AddToCartButton game={game} />
+                <AddToCartButton game={product} />
               )}
             </div>
           </div>

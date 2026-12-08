@@ -10,11 +10,10 @@ async function createOrder(orderData: any) {
       throw new Error("Ordren har ingen varer");
     }
 
-    // Slå priserne op i databasen i stedet for at stole på klienten
     const gameIds = orderData.items.map((i: any) => Number(i.gameId));
 
     const gamesResult = await client.query(
-      "SELECT id, price FROM games WHERE id = ANY($1)",
+      "SELECT id, price FROM shop2.products WHERE id = ANY($1)",
       [gameIds],
     );
 
@@ -88,7 +87,7 @@ async function createOrder(orderData: any) {
         orderData.postalCode,
         orderData.city,
         orderData.country,
-        shippingId, // NY: fremmednøgle
+        shippingId,
         shippingName,
         orderData.pickupPoint?.id ?? null,
         orderData.pickupPoint?.name ?? null,
@@ -105,20 +104,20 @@ async function createOrder(orderData: any) {
     for (const item of orderData.items) {
       await client.query(
         `
-        INSERT INTO order_items (
+        INSERT INTO shop2.order_items (
           order_id,
-          game_id,
+          product_id,
           quantity,
           price
         )
         VALUES ($1,$2,$3,$4)
-        `,
+        `, 
         [orderId, item.gameId, item.quantity, item.price],
       );
 
       const stockResult = await client.query(
         `
-        UPDATE games
+        UPDATE shop2.products
         SET stock = stock - $1
         WHERE id = $2
           AND stock >= $1
@@ -142,6 +141,7 @@ async function createOrder(orderData: any) {
     client.release();
   }
 }
+
 async function getOrdersByUser(userId: number) {
   const result = await pool.query(
     `
@@ -157,17 +157,17 @@ async function getOrdersByUser(userId: number) {
       oi.quantity,
       oi.price,
 
-      g.id AS game_id,
-      g.title,
-      g.image_url
+      p.id AS game_id,
+      p.name AS title,
+      p.image_url
 
     FROM orders o
 
-    JOIN order_items oi
+    JOIN shop2.order_items oi
       ON oi.order_id = o.id
 
-    JOIN games g
-      ON g.id = oi.game_id
+    JOIN shop2.products p
+      ON p.id = oi.product_id
 
     WHERE o.user_id = $1
 
@@ -219,14 +219,14 @@ async function getOrderById(publicId: string) {
     `
     SELECT
       oi.id,
-      oi.game_id,
+      oi.product_id AS game_id,
       oi.quantity,
       oi.price,
-      g.title,
-      g.image_url
-    FROM order_items oi
-    JOIN games g
-      ON g.id = oi.game_id
+      p.name AS title,
+      p.image_url
+    FROM shop2.order_items oi
+    JOIN shop2.products p
+      ON p.id = oi.product_id
     WHERE oi.order_id = $1
     ORDER BY oi.id
     `,

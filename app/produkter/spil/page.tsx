@@ -19,7 +19,7 @@ export default async function ProductsPage() {
   return (
     <div className="pageContainer">
       <h1 className="pageTitle">Spil</h1>
-      <ProductSearch games={games} />
+      <ProductSearch products={games} />
     </div>
   );
 }

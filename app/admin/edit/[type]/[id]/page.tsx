@@ -1,89 +1,69 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use } from "react";
 
 import editConfig from "./editConfig";
 
 import { useEditItem } from "./hooks/useEditItem";
 import { useEditSubmit } from "./hooks/useEditSubmit/useEditSubmit";
+import { useGameOptions } from "@/app/admin/hooks/useGameOptions";
+import { getProductFields, isProductType } from "@/app/admin/productKinds";
 
 import { EditForm } from "./components/EditForm";
 
 import type { EditParams } from "./types";
-import type { SelectOption } from "./components/types";
 
 export default function EditPage({ params }: { params: Promise<EditParams> }) {
   const { type, id } = use(params);
 
   const config = editConfig[type as keyof typeof editConfig];
 
-  const [platforms, setPlatforms] = useState<SelectOption[]>([]);
-  const [genres, setGenres] = useState<SelectOption[]>([]);
+  const isProduct = isProductType(type);
 
-  const { item, setItem, loading } = useEditItem(config, id);
+  const { platforms, genres, categories, error } = useGameOptions(isProduct);
 
-  const { submit } = useEditSubmit({
+  const {
+    item,
+    setItem,
+    loading,
+    error: loadError,
+    kind,
+    originalImageUrl,
+  } = useEditItem(config, id, type, categories);
+
+  const fields = isProduct ? getProductFields(kind) : (config?.fields ?? []);
+
+  const { submit, error: submitError } = useEditSubmit({
     config,
     item: item!,
     id,
     type,
+    fields,
+    kind: isProduct ? kind : undefined,
+    originalImageUrl,
   });
-
-  useEffect(() => {
-    if (type !== "games") return;
-
-    const fetchOptions = async () => {
-      try {
-        const [platformsResponse, genresResponse] = await Promise.all([
-          fetch("http://localhost:5000/api/platforms"),
-          fetch("http://localhost:5000/api/genres"),
-        ]);
-
-        if (!platformsResponse.ok || !genresResponse.ok) {
-          throw new Error("Kunne ikke hente platforme eller genrer");
-        }
-
-        const platformsData = await platformsResponse.json();
-        const genresData = await genresResponse.json();
-
-        setPlatforms(
-          platformsData.map((platform: SelectOption) => ({
-            ...platform,
-            id: Number(platform.id),
-          })),
-        );
-
-        setGenres(
-          genresData.map((genre: SelectOption) => ({
-            ...genre,
-            id: Number(genre.id),
-          })),
-        );
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchOptions();
-  }, [type]);
 
   if (!config) {
     return <h1 className="title">Ukendt type</h1>;
   }
 
   if (loading || !item) {
-    return <p>Loading...</p>;
+    return <p>{loadError ?? error ?? "Loading..."}</p>;
   }
 
   return (
     <div className="pageContainer">
       <h1 className="pageTitle">Rediger {config.title}</h1>
 
+      {error && <p>{error}</p>}
+      {submitError && <p>{submitError}</p>}
+
       <EditForm
-        config={config}
+        fields={fields}
         item={item}
         platforms={platforms}
         genres={genres}
+        categories={categories}
         onChange={setItem}
         onSubmit={async (e) => {
           await submit(e);

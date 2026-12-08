@@ -37,7 +37,7 @@ export default function FavoriteList() {
         {favoriteGames.map((game) => (
           <ProductCard
             key={game.id}
-            game={game}
+            product={game}
             onFavoriteRemove={handleRemoveFavorite}
           />
         ))}

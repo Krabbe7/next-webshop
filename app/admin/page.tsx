@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FaGamepad, FaTruck, FaUsers, FaArrowRight } from "react-icons/fa";
+import { FaBoxOpen, FaTruck, FaUsers, FaArrowRight } from "react-icons/fa";
 
 import styles from "./adminPage.module.css";
 
@@ -13,14 +13,14 @@ export default function AdminPage() {
       </div>
 
       <section className={styles.cards}>
-        <Link href="/admin/games" className={styles.card}>
+        <Link href="/admin/products" className={styles.card}>
           <div className={`icon ${styles.adminicon}`}>
-            <FaGamepad />
+            <FaBoxOpen />
           </div>
 
-          <h2>Spil</h2>
+          <h2>Produkter</h2>
 
-          <p>Opret, rediger og slet spil i webshoppen.</p>
+          <p>Opret, rediger og slet produkter i webshoppen.</p>
 
           <span className={styles.button}>
             Administrer <FaArrowRight />

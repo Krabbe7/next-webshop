@@ -1,11 +1,3 @@
-// import type {
-//   CartItem,
-//   CustomerFormState,
-//   AddressFormState,
-//   PaymentFormState,
-//   Shipping,
-//   PickupPoint,
-// } from "../../types";
 import type {
   PickupPoint,
   CustomerFormState,

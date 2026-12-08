@@ -1,72 +1,31 @@
 import { pool } from "../db";
+import { GAME_SELECT } from "./quaries/gameSelectQuarie";
 
+// Kategorien bruges kun til visning. Uden category_id bruges kategorien "spil".
+async function resolveGameCategory(
+  client: { query: (q: string, v?: any[]) => Promise<any> },
+  categoryId?: number | null,
+) {
+  const result = categoryId
+    ? await client.query("SELECT id FROM shop2.categories WHERE id = $1", [
+        categoryId,
+      ])
+    : await client.query("SELECT id FROM shop2.categories WHERE slug = 'spil'");
+
+  if (result.rows.length === 0) {
+    throw new Error("Ugyldig kategori");
+  }
+
+  return result.rows[0].id;
+}
+
+// Et spil er et produkt med en række i game_details.
 async function getAllGames() {
   const result = await pool.query(`
-    SELECT
-      g.*,
-
-      -- Platforms as objects
-      COALESCE(
-        (
-          SELECT json_agg(
-            json_build_object(
-              'id', p.id,
-              'name', p.name
-            )
-            ORDER BY p.name
-          )
-          FROM game_platforms gp
-          JOIN platforms p
-            ON p.id = gp.platform_id
-          WHERE gp.game_id = g.id
-        ),
-        '[]'::json
-      ) AS platforms,
-
-      -- Platform IDs
-      COALESCE(
-        (
-          SELECT json_agg(p.id ORDER BY p.id)
-          FROM game_platforms gp
-          JOIN platforms p
-            ON p.id = gp.platform_id
-          WHERE gp.game_id = g.id
-        ),
-        '[]'::json
-      ) AS "platformIds",
-
-      -- Genres as objects
-      COALESCE(
-        (
-          SELECT json_agg(
-            json_build_object(
-              'id', ge.id,
-              'name', ge.name
-            )
-            ORDER BY ge.name
-          )
-          FROM game_genres gg
-          JOIN genres ge
-            ON ge.id = gg.genre_id
-          WHERE gg.game_id = g.id
-        ),
-        '[]'::json
-      ) AS genres,
-
-      -- Genre IDs
-      COALESCE(
-        (
-          SELECT json_agg(ge.id ORDER BY ge.id)
-          FROM game_genres gg
-          JOIN genres ge
-            ON ge.id = gg.genre_id
-          WHERE gg.game_id = g.id
-        ),
-        '[]'::json
-      ) AS "genreIds"
-
-    FROM games g
-    ORDER BY g.id;
+    SELECT ${GAME_SELECT}
+    FROM shop2.products p
+    JOIN shop2.game_details gd ON gd.product_id = p.id
+    ORDER BY p.id;
   `);
 
   return result.rows;
@@ -75,71 +34,10 @@ async function getAllGames() {
 async function getGameById(id: number) {
   const result = await pool.query(
     `
-    SELECT
-      g.*,
-
-      -- Platforms as objects
-      COALESCE(
-        (
-          SELECT json_agg(
-            json_build_object(
-              'id', p.id,
-              'name', p.name
-            )
-            ORDER BY p.name
-          )
-          FROM game_platforms gp
-          JOIN platforms p
-            ON p.id = gp.platform_id
-          WHERE gp.game_id = g.id
-        ),
-        '[]'::json
-      ) AS platforms,
-
-      -- Platform IDs
-      COALESCE(
-        (
-          SELECT json_agg(p.id ORDER BY p.id)
-          FROM game_platforms gp
-          JOIN platforms p
-            ON p.id = gp.platform_id
-          WHERE gp.game_id = g.id
-        ),
-        '[]'::json
-      ) AS "platformIds",
-
-      -- Genres as objects
-      COALESCE(
-        (
-          SELECT json_agg(
-            json_build_object(
-              'id', ge.id,
-              'name', ge.name
-            )
-            ORDER BY ge.name
-          )
-          FROM game_genres gg
-          JOIN genres ge
-            ON ge.id = gg.genre_id
-          WHERE gg.game_id = g.id
-        ),
-        '[]'::json
-      ) AS genres,
-
-      -- Genre IDs
-      COALESCE(
-        (
-          SELECT json_agg(ge.id ORDER BY ge.id)
-          FROM game_genres gg
-          JOIN genres ge
-            ON ge.id = gg.genre_id
-          WHERE gg.game_id = g.id
-        ),
-        '[]'::json
-      ) AS "genreIds"
-
-    FROM games g
-    WHERE g.id = $1;
+    SELECT ${GAME_SELECT}
+    FROM shop2.products p
+    JOIN shop2.game_details gd ON gd.product_id = p.id
+    WHERE p.id = $1;
     `,
     [id],
   );
@@ -153,66 +51,66 @@ async function createGame(game: any) {
   try {
     await client.query("BEGIN");
 
-    const gameResult = await client.query(
+    const categoryId = await resolveGameCategory(client, game.category_id);
+
+    const productResult = await client.query(
       `
-      INSERT INTO games (
-        title,
+      INSERT INTO shop2.products (
+        category_id,
+        name,
         description,
         price,
         image_url,
-        release_year,
         stock
       )
       VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING *;
+      RETURNING id;
       `,
       [
+        categoryId,
         game.title,
         game.description,
         game.price,
         game.image_url,
-        game.release_year,
-        game.stock,
+        game.stock ?? 0,
       ],
     );
 
-    const newGame = gameResult.rows[0];
+    const newId = productResult.rows[0].id;
+
+    await client.query(
+      `
+      INSERT INTO shop2.game_details (product_id, release_year)
+      VALUES ($1, $2);
+      `,
+      [newId, game.release_year ?? null],
+    );
 
     if (Array.isArray(game.platformIds) && game.platformIds.length > 0) {
       await client.query(
         `
-        INSERT INTO game_platforms (
-          game_id,
-          platform_id
-        )
-        SELECT
-          $1,
-          UNNEST($2::BIGINT[])
+        INSERT INTO shop2.product_platforms (product_id, platform_id)
+        SELECT $1, UNNEST($2::BIGINT[])
         ON CONFLICT DO NOTHING;
         `,
-        [newGame.id, game.platformIds],
+        [newId, game.platformIds],
       );
     }
 
     if (Array.isArray(game.genreIds) && game.genreIds.length > 0) {
       await client.query(
         `
-        INSERT INTO game_genres (
-          game_id,
-          genre_id
-        )
-        SELECT
-          $1,
-          UNNEST($2::BIGINT[])
+        INSERT INTO shop2.product_genres (product_id, genre_id)
+        SELECT $1, UNNEST($2::BIGINT[])
         ON CONFLICT DO NOTHING;
         `,
-        [newGame.id, game.genreIds],
+        [newId, game.genreIds],
       );
     }
 
     await client.query("COMMIT");
 
-    return await getGameById(newGame.id);
+    return await getGameById(Number(newId));
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -227,26 +125,32 @@ async function updateGame(id: number, game: any) {
   try {
     await client.query("BEGIN");
 
+    // Kun hvis admin sender en kategori. Ellers bevares den eksisterende.
+    const categoryId = game.category_id
+      ? await resolveGameCategory(client, game.category_id)
+      : null;
+
     const result = await client.query(
       `
-      UPDATE games
+      UPDATE shop2.products
       SET
-        title = $1,
+        name = $1,
         description = $2,
         price = $3,
         image_url = $4,
-        release_year = $5,
-        stock = $6
+        stock = $5,
+        category_id = COALESCE($6, category_id)
       WHERE id = $7
-      RETURNING *;
+        AND id IN (SELECT product_id FROM shop2.game_details)
+      RETURNING id;
       `,
       [
         game.title,
         game.description,
         game.price,
         game.image_url,
-        game.release_year,
-        game.stock,
+        game.stock ?? 0,
+        categoryId,
         id,
       ],
     );
@@ -256,26 +160,26 @@ async function updateGame(id: number, game: any) {
       return null;
     }
 
-    // Update platforms
+    await client.query(
+      `
+      UPDATE shop2.game_details
+      SET release_year = $1
+      WHERE product_id = $2;
+      `,
+      [game.release_year ?? null, id],
+    );
+
     if (Array.isArray(game.platformIds)) {
       await client.query(
-        `
-        DELETE FROM game_platforms
-        WHERE game_id = $1;
-        `,
+        `DELETE FROM shop2.product_platforms WHERE product_id = $1;`,
         [id],
       );
 
       if (game.platformIds.length > 0) {
         await client.query(
           `
-          INSERT INTO game_platforms (
-            game_id,
-            platform_id
-          )
-          SELECT
-            $1,
-            UNNEST($2::BIGINT[])
+          INSERT INTO shop2.product_platforms (product_id, platform_id)
+          SELECT $1, UNNEST($2::BIGINT[])
           ON CONFLICT DO NOTHING;
           `,
           [id, game.platformIds],
@@ -283,26 +187,17 @@ async function updateGame(id: number, game: any) {
       }
     }
 
-    // Update genres
     if (Array.isArray(game.genreIds)) {
       await client.query(
-        `
-        DELETE FROM game_genres
-        WHERE game_id = $1;
-        `,
+        `DELETE FROM shop2.product_genres WHERE product_id = $1;`,
         [id],
       );
 
       if (game.genreIds.length > 0) {
         await client.query(
           `
-          INSERT INTO game_genres (
-            game_id,
-            genre_id
-          )
-          SELECT
-            $1,
-            UNNEST($2::BIGINT[])
+          INSERT INTO shop2.product_genres (product_id, genre_id)
+          SELECT $1, UNNEST($2::BIGINT[])
           ON CONFLICT DO NOTHING;
           `,
           [id, game.genreIds],
@@ -324,9 +219,10 @@ async function updateGame(id: number, game: any) {
 async function deleteGame(id: number) {
   const result = await pool.query(
     `
-    DELETE FROM games
+    DELETE FROM shop2.products
     WHERE id = $1
-    RETURNING *;
+      AND id IN (SELECT product_id FROM shop2.game_details)
+    RETURNING id;
     `,
     [id],
   );

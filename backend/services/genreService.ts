@@ -3,7 +3,7 @@ import { pool } from "../db";
 export const getAllGenres = async () => {
   const result = await pool.query(`
     SELECT id, name
-    FROM genres
+    FROM shop2.genres
     ORDER BY name ASC;
   `);
 
@@ -14,7 +14,7 @@ export const getGenreById = async (id: number) => {
   const result = await pool.query(
     `
     SELECT id, name
-    FROM genres
+    FROM shop2.genres
     WHERE id = $1;
     `,
     [id],
@@ -26,7 +26,7 @@ export const getGenreById = async (id: number) => {
 export const createGenre = async (name: string) => {
   const result = await pool.query(
     `
-    INSERT INTO genres (name)
+    INSERT INTO shop2.genres (name)
     VALUES ($1)
     RETURNING *;
     `,
@@ -39,7 +39,7 @@ export const createGenre = async (name: string) => {
 export const updateGenre = async (id: number, name: string) => {
   const result = await pool.query(
     `
-    UPDATE genres
+    UPDATE shop2.genres
     SET name = $1
     WHERE id = $2
     RETURNING *;
@@ -53,7 +53,7 @@ export const updateGenre = async (id: number, name: string) => {
 export const deleteGenre = async (id: number) => {
   const result = await pool.query(
     `
-    DELETE FROM genres
+    DELETE FROM shop2.genres
     WHERE id = $1
     RETURNING *;
     `,

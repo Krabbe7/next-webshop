@@ -4,28 +4,28 @@ import ProductGrid from "./components/productGrid/ProductGrid";
 
 import styles from "./products.module.css";
 
-import type { Game, Category } from "./types";
+import type { Product, Category } from "./types";
 
 export default async function ProdukterPage() {
-  const [categoriesResponse, gamesResponse] = await Promise.all([
+  const [categoriesResponse, productsResponse] = await Promise.all([
     fetch("http://localhost:5000/api/productCategories"),
-    fetch("http://localhost:5000/api/games"),
+    fetch("http://localhost:5000/api/products"),
   ]);
 
-  if (!categoriesResponse.ok || !gamesResponse.ok) {
+  if (!categoriesResponse.ok || !productsResponse.ok) {
     throw new Error("Kunne ikke hente produkter og kategorier");
   }
 
   const categories: Category[] = await categoriesResponse.json();
-  const games: Game[] = await gamesResponse.json();
+  const products: Product[] = await productsResponse.json();
 
   return (
     <div className="pageContainer">
       <h1 className="pageTitle">Produkter</h1>
 
       {categories.map((category) => {
-        const categoryProducts = games
-          .filter((game) => game.category_id === Number(category.id))
+        const categoryProducts = products
+          .filter((product) => product.category_id === Number(category.id))
           .slice(0, 5);
 
         if (categoryProducts.length === 0) return null;
@@ -36,7 +36,7 @@ export default async function ProdukterPage() {
               <h2 className="header">{category.name}</h2>
             </div>
 
-            <ProductGrid games={categoryProducts} />
+            <ProductGrid products={categoryProducts} />
 
             <button className="button">
               <Link

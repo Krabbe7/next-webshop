@@ -1,4 +1,3 @@
-
 .heroContainer {
     position: relative;
 
@@ -113,7 +112,7 @@
 
     width: fit-content;
 
-    margin-top: 2rem;
+    margin: 2rem 0 0 0;
 
     padding: .8rem 1.4rem;
 }

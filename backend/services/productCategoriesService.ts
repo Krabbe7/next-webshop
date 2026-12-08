@@ -2,8 +2,8 @@ import { pool } from "../db";
 
 export const getAllProductCategories = async () => {
   const result = await pool.query(`
-    SELECT id, name
-    FROM product_Categories
+    SELECT id, name, slug
+    FROM shop2.categories
     ORDER BY name ASC;
   `);
 
@@ -13,8 +13,8 @@ export const getAllProductCategories = async () => {
 export const getProductCategoryById = async (id: number) => {
   const result = await pool.query(
     `
-    SELECT id, name
-    FROM product_Categories
+    SELECT id, name, slug
+    FROM shop2.categories
     WHERE id = $1;
     `,
     [id],
@@ -24,13 +24,23 @@ export const getProductCategoryById = async (id: number) => {
 };
 
 export const createProductCategory = async (name: string) => {
+  // slug er unik, så vi laver en simpel en ud fra navnet (æ/ø/å og mellemrum håndteres)
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/æ/g, "ae")
+    .replace(/ø/g, "oe")
+    .replace(/å/g, "aa")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
   const result = await pool.query(
     `
-    INSERT INTO product_categories(name)
-    VALUES ($1)
+    INSERT INTO shop2.categories (name, slug)
+    VALUES ($1, $2)
     RETURNING *;
     `,
-    [name],
+    [name, slug],
   );
 
   return result.rows[0];
@@ -39,7 +49,7 @@ export const createProductCategory = async (name: string) => {
 export const updateProductCategory = async (id: number, name: string) => {
   const result = await pool.query(
     `
-    UPDATE product_categories
+    UPDATE shop2.categories
     SET name = $1
     WHERE id = $2
     RETURNING *;
@@ -53,7 +63,7 @@ export const updateProductCategory = async (id: number, name: string) => {
 export const deleteProductCategory = async (id: number) => {
   const result = await pool.query(
     `
-    DELETE FROM product_categories
+    DELETE FROM shop2.categories
     WHERE id = $1
     RETURNING *;
     `,

@@ -21,8 +21,6 @@ export function useCheckoutValidation({
   const validate = () => {
     const errors: CheckoutErrors = {};
 
-    // CUSTOMER
-
     if (!customer.name.trim()) {
       errors.name = "Indtast navn";
     }
@@ -38,8 +36,6 @@ export function useCheckoutValidation({
     } else if (!isValidPhone(customer.phone)) {
       errors.phone = "Telefon skal være 8 cifre";
     }
-
-    // ADDRESS
 
     if (!address.street.trim()) {
       errors.street = "Indtast adresse";
@@ -58,14 +54,6 @@ export function useCheckoutValidation({
     if (!address.country.trim()) {
       errors.country = "Indtast land";
     }
-
-    // PICKUP
-
-    if (["gls", "postnord", "bring"].includes(shipping.id) && !selectedPickup) {
-      errors.pickup = "Vælg en pakkeshop";
-    }
-
-    // PAYMENT
 
     if (!isValidCardNumber(payment.cardNumber)) {
       errors.cardNumber = "Ugyldigt kortnummer";

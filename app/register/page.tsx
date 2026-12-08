@@ -34,26 +34,22 @@ export default function RegisterPage() {
       confirmPassword: "",
     };
 
-    // Username
     if (!username.trim()) {
       newErrors.username = "Brugernavn skal udfyldes.";
     }
 
-    // Email
     if (!email.trim()) {
       newErrors.email = "Email skal udfyldes.";
     } else if (!isValidEmail(email)) {
       newErrors.email = "Indtast en gyldig email.";
     }
 
-    // Password
     if (!password) {
       newErrors.password = "Password skal udfyldes.";
     } else if (!isValidPassword(password)) {
       newErrors.password = "Password skal være mindst 8 tegn.";
     }
 
-    // Confirm password
     if (!confirmPassword) {
       newErrors.confirmPassword = "Gentag dit password.";
     } else if (password !== confirmPassword) {
@@ -68,7 +64,6 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Stop hvis valideringen fejler
     if (!validate()) {
       return;
     }

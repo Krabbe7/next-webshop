@@ -14,7 +14,11 @@ export default function FeaturedProducts() {
     <section className={styles.featured}>
       <h2 className="header">Populære spil</h2>
 
-      {loading ? <p>Henter populære spil...</p> : <ProductGrid games={games} />}
+      {loading ? (
+        <p>Henter populære spil...</p>
+      ) : (
+        <ProductGrid products={games} />
+      )}
 
       <Link href="/produkter/spil" className="button">
         Se alle produkter

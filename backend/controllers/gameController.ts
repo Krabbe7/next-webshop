@@ -5,14 +5,10 @@ import gameService from "../services/gameService";
 export const getGamesController = async (req: Request, res: Response) => {
   try {
     const games = await gameService.getAllGames();
-
     res.json(games);
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      error: "DB error",
-    });
+    console.error("getAllGames fejlede:", err);
+    res.status(500).json({ error: "DB error" });
   }
 };
 

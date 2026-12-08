@@ -1,4 +1,11 @@
 const editConfig = {
+  products: {
+    title: "Produkter",
+    api: "products",
+    createTitle: "Opret nyt produkt",
+    fields: [] as string[], // beregnes ud fra den valgte kategori
+  },
+
   games: {
     title: "Spil",
     api: "games",
@@ -11,6 +18,7 @@ const editConfig = {
       "image_url",
       "release_year",
       "stock",
+      "category_id",
     ],
   },
 

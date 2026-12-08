@@ -1,24 +1,51 @@
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PropsUseCreateSubmit } from "./types";
+import { imageUrlFromName } from "@/app/admin/utils/gameImage";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
 export function useCreateSubmit({
   config,
   formData,
   type,
+  fields,
+  kind,
 }: PropsUseCreateSubmit) {
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
 
   const submit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
-    const data = { ...formData };
+    setError(null);
 
-    if (config.api === "games" && data.image_url) {
-      data.image_url = `/images/games/${data.image_url}.jpg`;
+    // Send kun de felter, formularen aktuelt viser
+    const data: Record<string, unknown> = {};
+
+    for (const field of fields) {
+      data[field] = formData[field];
     }
 
+    if (kind) {
+      if (!data.category_id) {
+        setError("Vælg en kategori.");
+        return;
+      }
+
+      data.image_url = imageUrlFromName(data.image_url, kind.imageDir) || null;
+
+      // /api/games bruger "title", /api/products bruger "name"
+      if (kind.api === "games") {
+        data.title = data.name;
+        delete data.name;
+      }
+    }
+
+    const api = kind ? kind.api : config.api;
+
     try {
-      const response = await fetch(`http://localhost:5000/api/${config.api}`, {
+      const response = await fetch(`${API_URL}/api/${api}`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -28,16 +55,20 @@ export function useCreateSubmit({
       });
 
       if (!response.ok) {
-        throw new Error("Kunne ikke oprette");
+        const body = await response.json().catch(() => null);
+
+        throw new Error(body?.error ?? "Kunne ikke oprette");
       }
 
       router.push(`/admin/${type}`);
-    } catch (error) {
-      console.error("Create submit error:", error);
+    } catch (err) {
+      console.error("Create submit error:", err);
+      setError(err instanceof Error ? err.message : "Kunne ikke oprette");
     }
   };
 
   return {
     submit,
+    error,
   };
 }

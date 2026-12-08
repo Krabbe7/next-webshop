@@ -1,5 +1,5 @@
-import type { Game } from "../../types";
+import type { Product } from "../../types";
 
 export type PropsProductGrid = {
-  games: Game[];
+  products: Product[];
 };

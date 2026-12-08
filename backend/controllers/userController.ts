@@ -1,67 +1,11 @@
-// import { Request, Response } from "express";
-// import { registerUserService, loginUserService } from "../services/authService";
-
-// // REGISTER
-// export const register = async (req: Request, res: Response) => {
-//   try {
-//     const { username, email, password } = req.body;
-
-//     const user = await registerUserService(username, email, password);
-
-//     res.status(201).json(user);
-//   } catch (err: any) {
-//     res.status(400).json({
-//       error: err.message || "Register failed",
-//     });
-//   }
-// };
-
-// // LOGIN
-// export const login = async (req: Request, res: Response) => {
-//   try {
-//     const { email, password } = req.body;
-
-//     const data = await loginUserService(email, password);
-
-//     res.cookie("token", data.token, {
-//       httpOnly: true,
-//       //Sender over HTTPS hvis sat til production, men i development (saat til nu) må den godt sende over HTTP
-//       secure: process.env.NODE_ENV === "production",
-//       sameSite: "lax",
-//       maxAge: 7 * 24 * 60 * 60 * 1000,
-//     });
-
-//     res.json({
-//       user: data.user,
-//     });
-//   } catch (err: any) {
-//     res.status(401).json({
-//       error: err.message || "Login failed",
-//     });
-//   }
-// };
-
-// export const getUser = (req: Request, res: Response) => {
-//   res.json({
-//     user: (req as any).user,
-//   });
-// };
-
-// export const logout = (req: Request, res: Response) => {
-//   res.clearCookie("token");
-
-//   res.json({
-//     success: true,
-//   });
-// };
 import { Request, Response } from "express";
 import { z } from "zod";
 import { registerUserService, loginUserService } from "../services/authService";
 
-// Samme options bruges ved login og logout, så cookien altid kan slettes igen
+import jwt from "jsonwebtoken";
+
 const cookieOptions = {
   httpOnly: true,
-  // HTTPS i production, HTTP er ok i development
   secure: process.env.NODE_ENV === "production",
   sameSite: "lax" as const,
   path: "/",
@@ -78,7 +22,6 @@ const loginSchema = z.object({
   password: z.string().min(1).max(72),
 });
 
-// REGISTER
 export const register = async (req: Request, res: Response) => {
   const parsed = registerSchema.safeParse(req.body);
 
@@ -105,7 +48,6 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
-// LOGIN
 export const login = async (req: Request, res: Response) => {
   const parsed = loginSchema.safeParse(req.body);
 
@@ -137,6 +79,7 @@ export const login = async (req: Request, res: Response) => {
 };
 
 export const getUser = (req: Request, res: Response) => {
+  const JWT_SECRET = process.env.JWT_SECRET as string;
   res.json({
     user: (req as any).user,
   });

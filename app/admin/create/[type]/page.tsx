@@ -1,16 +1,21 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use } from "react";
 
 import createConfig from "./createConfig";
 
 import { useCreateForm } from "./hooks/useCreateForm";
-
 import { useCreateSubmit } from "./hooks/useCreateSubmit/useCreateSubmit";
+import { useGameOptions } from "@/app/admin/hooks/useGameOptions";
+import {
+  getProductFields,
+  getProductKind,
+  isProductType,
+} from "@/app/admin/productKinds";
 
 import { CreateForm } from "./components/CreateForm";
 
-import type { CreateParams, SelectOption } from "./types";
+import type { CreateParams } from "./types";
 
 export default function CreatePage({
   params,
@@ -21,43 +26,27 @@ export default function CreatePage({
 
   const config = createConfig[type as keyof typeof createConfig];
 
-  const [platforms, setPlatforms] = useState<SelectOption[]>([]);
-  const [genres, setGenres] = useState<SelectOption[]>([]);
+  const isProduct = isProductType(type);
+
+  const { platforms, genres, categories, error } = useGameOptions(isProduct);
 
   const { formData, handleChange } = useCreateForm();
 
-  useEffect(() => {
-    if (type !== "games") return;
+  // Den valgte kategori afgør, hvilke felter og hvilket endpoint der bruges
+  const selectedCategory = categories.find(
+    (category) => category.id === Number(formData.category_id),
+  );
 
-    const fetchOptions = async () => {
-      try {
-        const [platformsResponse, genresResponse] = await Promise.all([
-          fetch("http://localhost:5000/api/platforms"),
-          fetch("http://localhost:5000/api/genres"),
-        ]);
+  const kind = isProduct ? getProductKind(selectedCategory?.slug) : undefined;
 
-        if (!platformsResponse.ok || !genresResponse.ok) {
-          throw new Error("Kunne ikke hente platforme eller genrer");
-        }
+  const fields = kind ? getProductFields(kind) : (config?.fields ?? []);
 
-        const platformsData = await platformsResponse.json();
-
-        const genresData = await genresResponse.json();
-
-        setPlatforms(platformsData);
-        setGenres(genresData);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchOptions();
-  }, [type]);
-
-  const { submit } = useCreateSubmit({
+  const { submit, error: submitError } = useCreateSubmit({
     config,
     formData,
     type,
+    fields,
+    kind,
   });
 
   if (!config) {
@@ -68,11 +57,15 @@ export default function CreatePage({
     <div className="pageContainer">
       <h1 className="pageTitle">{config.createTitle}</h1>
 
+      {error && <p>{error}</p>}
+      {submitError && <p>{submitError}</p>}
+
       <CreateForm
-        config={config}
+        fields={fields}
         formData={formData}
         platforms={platforms}
         genres={genres}
+        categories={categories}
         onChange={handleChange}
         onSubmit={submit}
       />

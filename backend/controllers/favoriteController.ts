@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import jwt from "jsonwebtoken";
 
 import {
   saveFavorite,
@@ -54,26 +55,30 @@ export const removeFavoriteController = async (req: Request, res: Response) => {
 };
 
 export const getFavoriteController = async (req: Request, res: Response) => {
+  const JWT_SECRET = process.env.JWT_SECRET as string;
   try {
-    if (!req.user) {
-      return res.status(401).json({
-        message: "Unauthorized",
-      });
-    }
-
     const gameId = Number(req.params.gameId);
 
-    const favorite = await getFavorite(gameId, req.user.id);
+    const token = req.cookies?.token;
+    let userId: number | null = null;
 
-    res.json({
-      favorite: !!favorite,
-    });
-  } catch (error) {
-    console.error(error);
+    if (token) {
+      try {
+        userId = (jwt.verify(token, JWT_SECRET) as { id: number }).id;
+      } catch {
+        // ugyldigt token: behandles som gæst
+      }
+    }
 
-    res.status(500).json({
-      message: "Kunne ikke hente favorit",
-    });
+    if (!userId) {
+      return res.json({ favorite: false });
+    }
+
+    const favorite = await getFavorite(gameId, userId);
+    res.json({ favorite: Boolean(favorite) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "DB error" });
   }
 };
 

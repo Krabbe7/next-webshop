@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import gameRoute from "./gameRoute";
+import productRoute from "./productRoute";
 import userRoute from "./userRoute";
 import shippingRoute from "./shippingRoute";
 import orderRoute from "./orderRoute";
@@ -16,6 +17,7 @@ import { authMiddleware } from "../middleware/authMiddleware";
 const router = Router();
 
 router.use("/games", gameRoute);
+router.use("/products", productRoute);
 router.use("/users", userRoute);
 router.use("/shipping", shippingRoute);
 router.use("/orders", orderRoute);
@@ -26,13 +28,11 @@ router.use("/platforms", platformRoute);
 router.use("/genres", genreRoute);
 router.use("/productCategories", productCategoryRoute);
 
-// Beskyt admin-ruter
 router.use("/admin", authMiddleware);
 
-// Health check
 router.get("/", (req, res) => {
   res.json({
-    message: "Game API running",
+    message: "API running",
     status: "OK",
   });
 });

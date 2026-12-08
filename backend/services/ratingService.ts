@@ -7,12 +7,12 @@ export const saveRating = async (
 ) => {
   const result = await pool.query(
     `
-    INSERT INTO rating (game_id, user_id, rating)
+    INSERT INTO shop2.rating (product_id, user_id, rating)
     VALUES ($1, $2, $3)
-    ON CONFLICT (game_id, user_id)
+    ON CONFLICT (product_id, user_id)
     DO UPDATE
     SET rating = EXCLUDED.rating
-    RETURNING *;
+    RETURNING id, product_id AS game_id, user_id, rating, created_at;
     `,
     [gameId, userId, rating],
   );
@@ -26,8 +26,8 @@ export const getGameRating = async (gameId: number) => {
     SELECT
       ROUND(AVG(rating), 1) AS average,
       COUNT(*) AS total
-    FROM rating
-    WHERE game_id = $1;
+    FROM shop2.rating
+    WHERE product_id = $1;
     `,
     [gameId],
   );
@@ -39,8 +39,8 @@ export const getUsersRating = async (gameId: number, userId: number) => {
   const result = await pool.query(
     `
     SELECT rating
-    FROM rating
-    WHERE game_id = $1
+    FROM shop2.rating
+    WHERE product_id = $1
       AND user_id = $2;
     `,
     [gameId, userId],

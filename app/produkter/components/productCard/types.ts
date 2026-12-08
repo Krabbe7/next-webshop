@@ -1,6 +1,6 @@
-import type { Game } from "../../types";
+import type { Product } from "../../types";
 
 export type PropsProductCard = {
-  game: Game;
+  product: Product;
   onFavoriteRemove?: (id: number) => void;
 };
