@@ -11,6 +11,7 @@ export function useCreateSubmit({
   type,
   fields,
   kind,
+  redirectTo,
 }: PropsUseCreateSubmit) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,8 @@ export function useCreateSubmit({
         return;
       }
 
-      data.image_url = imageUrlFromName(data.image_url, kind.imageDir) || null;
+      data.image_url =
+        imageUrlFromName(data.image_url, kind.imageDir) || null;
 
       // /api/games bruger "title", /api/products bruger "name"
       if (kind.api === "games") {
@@ -60,7 +62,7 @@ export function useCreateSubmit({
         throw new Error(body?.error ?? "Kunne ikke oprette");
       }
 
-      router.push(`/admin/${type}`);
+      router.push(redirectTo ?? `/admin/${type}`);
     } catch (err) {
       console.error("Create submit error:", err);
       setError(err instanceof Error ? err.message : "Kunne ikke oprette");

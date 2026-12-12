@@ -1,4 +1,6 @@
 import type { PropsTagFilter } from "./types";
+import styles from "../filter.module.css";
+
 export default function TagFilter({
   label,
   value,
@@ -7,6 +9,7 @@ export default function TagFilter({
 }: PropsTagFilter) {
   return (
     <select
+      className={styles.select}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}

@@ -1,6 +1,7 @@
 "use client";
 
-import { use } from "react";
+import { Suspense, use, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 
 import createConfig from "./createConfig";
 
@@ -17,12 +18,10 @@ import { CreateForm } from "./components/CreateForm";
 
 import type { CreateParams } from "./types";
 
-export default function CreatePage({
-  params,
-}: {
-  params: Promise<CreateParams>;
-}) {
-  const { type } = use(params);
+import { ADMIN_PRODUCTS_PATH } from "@/app/admin/productKinds";
+function CreateContent({ type }: { type: string }) {
+  const searchParams = useSearchParams();
+  const presetSlug = searchParams.get("category");
 
   const config = createConfig[type as keyof typeof createConfig];
 
@@ -31,6 +30,17 @@ export default function CreatePage({
   const { platforms, genres, categories, error } = useGameOptions(isProduct);
 
   const { formData, handleChange } = useCreateForm();
+
+  // Forvælg kategorien fra ?category=<slug>, men kun hvis admin ikke
+  // allerede har valgt en
+  useEffect(() => {
+    if (!isProduct || !presetSlug || categories.length === 0) return;
+    if (formData.category_id) return;
+
+    const preset = categories.find((category) => category.slug === presetSlug);
+
+    if (preset) handleChange("category_id", preset.id);
+  }, [isProduct, presetSlug, categories]);
 
   // Den valgte kategori afgør, hvilke felter og hvilket endpoint der bruges
   const selectedCategory = categories.find(
@@ -41,12 +51,19 @@ export default function CreatePage({
 
   const fields = kind ? getProductFields(kind) : (config?.fields ?? []);
 
+  const redirectTo = isProduct
+    ? selectedCategory
+      ? `${ADMIN_PRODUCTS_PATH}/${selectedCategory.slug}`
+      : ADMIN_PRODUCTS_PATH
+    : undefined;
+
   const { submit, error: submitError } = useCreateSubmit({
     config,
     formData,
     type,
     fields,
     kind,
+    redirectTo,
   });
 
   if (!config) {
@@ -70,5 +87,19 @@ export default function CreatePage({
         onSubmit={submit}
       />
     </div>
+  );
+}
+
+export default function CreatePage({
+  params,
+}: {
+  params: Promise<CreateParams>;
+}) {
+  const { type } = use(params);
+
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      <CreateContent type={type} />
+    </Suspense>
   );
 }

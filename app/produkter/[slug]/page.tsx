@@ -4,6 +4,33 @@ import ProductSearch from "../components/productSearch/ProductSearch";
 
 import type { Category, Product } from "../types";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+
+async function getCategories(): Promise<Category[]> {
+  const response = await fetch(`${API_URL}/api/productCategories`, {
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("Kunne ikke hente kategorier");
+  }
+
+  return response.json();
+}
+
+async function getProducts(categoryId: number): Promise<Product[]> {
+  const response = await fetch(
+    `${API_URL}/api/products?categoryId=${categoryId}`,
+    { cache: "no-store" },
+  );
+
+  if (!response.ok) {
+    throw new Error("Kunne ikke hente produkter");
+  }
+
+  return response.json();
+}
+
 export default async function CategoryPage({
   params,
 }: {
@@ -11,31 +38,24 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
 
-  const categoriesRes = await fetch(
-    "http://localhost:5000/api/productCategories",
-    { cache: "no-store" },
-  );
+  // Hent alle kategorier
+  const categories = await getCategories();
 
-  if (!categoriesRes.ok) throw new Error("Failed to fetch categories");
-
-  const categories: Category[] = await categoriesRes.json();
+  // Find kategorien ud fra slug
   const category = categories.find((c) => c.slug === slug);
 
-  if (!category) notFound();
+  if (!category) {
+    notFound();
+  }
 
-  const productsRes = await fetch(
-    `http://localhost:5000/api/products?categoryId=${category.id}`,
-    { cache: "no-store" },
-  );
-
-  if (!productsRes.ok) throw new Error("Failed to fetch products");
-
-  const products: Product[] = await productsRes.json();
+  // Hent produkter fra den valgte kategori
+  const products = await getProducts(category.id);
 
   return (
-    <div className="pageContainer">
+    <main className="pageContainer">
       <h1 className="pageTitle">{category.name}</h1>
+
       <ProductSearch products={products} />
-    </div>
+    </main>
   );
 }

@@ -14,7 +14,9 @@ import styles from "./navBar.module.css";
 
 import { useLoadUser } from "./hooks/useLoadUser";
 import { useUpdateCartCount } from "./hooks/useUpdateCartCount";
+import { useProductCategories } from "./hooks/useProductCategories";
 import { useRemoveFromCart } from "@/app/kurv/hooks/useRemoveFromCart";
+
 export default function NavBar() {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,6 +27,7 @@ export default function NavBar() {
 
   const { cartCount, setCartCount, cartItems } = useUpdateCartCount(user);
   const { remove: removeFromCart } = useRemoveFromCart();
+  const categories = useProductCategories();
 
   const handleLogout = async () => {
     try {
@@ -92,31 +95,21 @@ export default function NavBar() {
             />
           </button>
 
-          {navLinkDropDownOpen && (
+          {navLinkDropDownOpen && categories.length > 0 && (
             <ul className={styles.navLinkDropDownMenu}>
-              <li>
-                <Link
-                  href="/produkter/spil"
-                  onClick={() => {
-                    setNavLinkDropDownOpen(false);
-                    setMenuOpen(false);
-                  }}
-                >
-                  Spil
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/produkter/kategori2"
-                  onClick={() => {
-                    setNavLinkDropDownOpen(false);
-                    setMenuOpen(false);
-                  }}
-                >
-                  Kategori 2
-                </Link>
-              </li>
+              {categories.map((category) => (
+                <li key={category.id}>
+                  <Link
+                    href={`/produkter/${category.slug}`}
+                    onClick={() => {
+                      setNavLinkDropDownOpen(false);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    {category.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           )}
         </li>

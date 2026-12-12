@@ -7,5 +7,6 @@ export type PropsUseCreateSubmit = {
   formData: FormData;
   type: string;
   fields: string[];
-  kind?: ProductKind; // kun for produkter
+  kind?: ProductKind;
+  redirectTo?: string;
 };

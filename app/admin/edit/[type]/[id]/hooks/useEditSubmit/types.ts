@@ -10,4 +10,5 @@ export type PropsUseEditSubmit = {
   fields: string[];
   kind?: ProductKind; // kun for produkter
   originalImageUrl?: string | null;
+  redirectTo?: string; // hvis sat, bruges den i stedet for /admin/
 };

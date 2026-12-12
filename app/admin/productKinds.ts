@@ -41,3 +41,5 @@ export function getProductFields(kind: ProductKind): string[] {
 export function isProductType(type: string): boolean {
   return type === "products" || type === "games";
 }
+
+export const ADMIN_PRODUCTS_PATH = "/admin/produkter";

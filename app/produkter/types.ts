@@ -10,11 +10,13 @@ export type Product = {
   id: number;
   product_type: string;
   name: string;
+  title: string;
   description: string;
   price: number;
   image_url: string;
   stock: number;
   category_id: number | null;
+  category_slug: string | null;
   tags: TagGroup[];
 };
 

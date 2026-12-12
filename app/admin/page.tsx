@@ -13,7 +13,7 @@ export default function AdminPage() {
       </div>
 
       <section className={styles.cards}>
-        <Link href="/admin/products" className={styles.card}>
+        <Link href="/admin/produkter" className={styles.card}>
           <div className={`icon ${styles.adminicon}`}>
             <FaBoxOpen />
           </div>
@@ -22,7 +22,7 @@ export default function AdminPage() {
 
           <p>Opret, rediger og slet produkter i webshoppen.</p>
 
-          <span className={styles.button}>
+          <span className={`${styles.editButton} ${styles.button}`}>
             Administrer <FaArrowRight />
           </span>
         </Link>
@@ -36,7 +36,7 @@ export default function AdminPage() {
 
           <p>Opret, rediger og slet leveringsmetoder.</p>
 
-          <span className={styles.button}>
+          <span className={`${styles.editButton} ${styles.button}`}>
             Administrer <FaArrowRight />
           </span>
         </Link>
@@ -50,7 +50,7 @@ export default function AdminPage() {
 
           <p>Opret, rediger og slet ansatte.</p>
 
-          <span className={styles.button}>
+          <span className={`${styles.editButton} ${styles.button}`}>
             Administrer <FaArrowRight />
           </span>
         </Link>

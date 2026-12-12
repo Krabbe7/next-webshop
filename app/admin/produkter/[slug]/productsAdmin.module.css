@@ -1,0 +1,108 @@
+.backLink {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: #bbb;
+    text-decoration: none;
+}
+
+.backLink:hover {
+    color: #cd0909;
+}
+
+.topRow {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.createButton {
+    padding: 0.7rem 1.2rem;
+    background: #cd0909;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s ease;
+    /* margin: 0 auto 0 0 */
+}
+
+.createButton:hover {
+    background: #e31313;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem;
+    background: #181818;
+    border: 1px solid #252525;
+    border-radius: 12px;
+    color: white;
+}
+
+.rowMain {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+
+.rowInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.rowInfo span {
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.rowActions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.editButton,
+.deleteButton {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: transparent;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.editButton:hover {
+    border-color: #cd0909;
+}
+
+.deleteButton:hover {
+    background: #cd0909;
+    border-color: #cd0909;
+}
+
+.error {
+    color: #ff6b6b;
+    margin-bottom: 1rem;
+}

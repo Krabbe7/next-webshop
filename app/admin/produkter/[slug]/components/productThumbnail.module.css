@@ -1,0 +1,21 @@
+.thumb {
+    width: 48px;
+    height: 64px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.thumbPlaceholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: #242424;
+    border: 1px dashed #3a3a3a;
+    color: #665;
+    font-size: 1.2rem;
+}
